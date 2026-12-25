@@ -854,5 +854,186 @@ $('menu').onclick = () => $('side').classList.toggle('open');
 $('chat').onclick = () => $('side').classList.remove('open');
 reset();
 </script>
+<style>
+textarea:focus,textarea:focus-visible{outline:none}
+textarea{scrollbar-width:none}
+textarea::-webkit-scrollbar{display:none}
+#back{border:0;background:none;outline:none;padding:4px 10px;font-size:34px;line-height:1;color:var(--ink);opacity:.75}
+</style>
+<script>
+function hidePopular() {
+  const empty = !$('find').value.trim();
+  $('popular').hidden = empty;
+  $('popular').previousElementSibling.hidden = empty;
+}
+$('find').addEventListener('input', hidePopular);
+$('plugins').addEventListener('click', hidePopular);
+</script>
+<style>
+#splash{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;animation:splashOut .4s ease 1.3s forwards}
+#splash img{width:84px;height:84px;filter:grayscale(1);opacity:.3;animation:logoIn .5s ease}
+@keyframes logoIn{from{opacity:0;transform:scale(.85)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+</style>
+<script>
+const splash = document.createElement('div');
+splash.id = 'splash';
+splash.append(document.querySelector('header img').cloneNode());
+document.body.append(splash);
+</script>
+<style>
+#saved{display:none}
+#chats{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:4px}
+.row button{border:0;font-size:14px}
+.row .t{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;user-select:none;-webkit-user-select:none}
+#pick button{display:block;width:100%;margin-top:8px}
+</style>
+<script>
+(() => {
+  const box = document.createElement('div');
+  box.id = 'chats';
+  $('key').before(box);
+  const menu = document.createElement('dialog');
+  menu.id = 'pick';
+  document.body.append(menu);
+  const make = (label, run, cls) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.className = cls || '';
+    b.onclick = run;
+    return b;
+  };
+  const opened = new Promise((ok, no) => {
+    const r = indexedDB.open('ssChats', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('c', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+  const db = async (mode, run) => {
+    const t = (await opened).transaction('c', mode);
+    const q = run(t.objectStore('c'));
+    return new Promise((ok, no) => { t.oncomplete = () => ok(q.result); t.onerror = () => no(t.error); });
+  };
+  const ids = new WeakMap(), gone = new Set();
+  let queue = Promise.resolve(), timer;
+
+  async function save(first, msgs, videos) {
+    const id = ids.get(first);
+    if (gone.has(id)) return;
+    const chat = await db('readonly', s => s.get(id)) || { id, videos: [] };
+    chat.msgs = msgs;
+    for (const v of videos) chat.videos.push({ story: v.story, blob: await (await fetch(v.src)).blob() });
+    await db('readwrite', s => s.put(chat));
+    draw();
+  }
+
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const first = history[0];
+      if (!first) return;
+      if (!ids.has(first)) ids.set(first, Date.now());
+      const msgs = history.map(h => ({ role: h.role, text: h.parts.map(p => p.text || '').join('') }));
+      const videos = [...document.querySelectorAll('#list .msg:not(.me) > video:not([data-saved])')].map(el => {
+        el.dataset.saved = 1;
+        return { src: el.src, story: el.parentElement.firstChild.textContent };
+      });
+      queue = queue.then(() => save(first, msgs, videos)).catch(() => add('चैट सेव नहीं हो पाई। फ़ोन में जगह जाँचें।', 'msg'));
+    }, 300);
+  }).observe($('list'), { childList: true, subtree: true, characterData: true });
+
+  function open(chat) {
+    reset();
+    history = chat.msgs.map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+    ids.set(history[0], chat.id);
+    chat.msgs.forEach(m => {
+      if (m.role === 'user') return add(m.text, 'msg me');
+      const div = add(m.text, 'msg');
+      actions(div, m.text);
+      if (m.text.length >= 200) [voiceButton, characterButton, videoButton, autoButton].forEach(f => f(div, m.text));
+      chat.videos.filter(v => v.story === m.text).forEach(v => {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.style.width = '100%';
+        video.dataset.saved = 1;
+        video.src = URL.createObjectURL(v.blob);
+        div.append(video);
+      });
+    });
+  }
+
+  const videoName = (v, i) => 'kahani-' + (i + 1) + (v.blob.type.includes('mp4') ? '.mp4' : '.webm');
+  const words = chat => chat.msgs.map(m => m.text).join('\n\n');
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+  }
+  async function share(chat) {
+    const files = chat.videos.map((v, i) => new File([v.blob], videoName(v, i), { type: v.blob.type }));
+    try {
+      if (files.length && navigator.canShare?.({ files })) await navigator.share({ files });
+      else await navigator.share({ text: words(chat) });
+    } catch (e) {}
+  }
+  function choose(chat) {
+    menu.replaceChildren(
+      make('डाउनलोड करें', () => {
+        download(new Blob([words(chat)], { type: 'text/plain' }), 'chat.txt');
+        chat.videos.forEach((v, i) => download(v.blob, videoName(v, i)));
+        menu.close();
+      }),
+      make('शेयर करें', () => { menu.close(); share(chat); }),
+      make('डिलीट करें', async () => {
+        menu.close();
+        if (!confirm('यह चैट और इसके वीडियो हमेशा के लिए मिट जाएँगे। डिलीट करें?')) return;
+        gone.add(chat.id);
+        await db('readwrite', s => s.delete(chat.id));
+        if (ids.get(history[0]) === chat.id) reset();
+        draw();
+      }),
+      make('बंद करें', () => menu.close())
+    );
+    menu.showModal();
+  }
+
+  async function draw() {
+    const all = (await db('readonly', s => s.getAll())).reverse();
+    box.replaceChildren(...all.map(chat => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const title = make((chat.videos.length ? '🎬 ' : '') + chat.msgs[0].text.slice(0, 40), () => open(chat), 't');
+      title.oncontextmenu = e => { e.preventDefault(); choose(chat); };
+      const more = make('⋮', () => choose(chat));
+      more.setAttribute('aria-label', 'विकल्प');
+      row.append(title, more);
+      return row;
+    }));
+    if (all.length) box.append(make('सारी चैट डिलीट करें', async () => {
+      if (!confirm('सारी चैट और वीडियो हमेशा के लिए मिट जाएँगे। पक्का?')) return;
+      all.forEach(c => gone.add(c.id));
+      await db('readwrite', s => s.clear());
+      reset();
+      draw();
+    }));
+  }
+  draw();
+})();
+</script>
+<style>
+header>img{display:none}
+header>b{font-size:28px;font-weight:800}
+</style>
+<script>
+document.querySelector('header>b').innerHTML =
+  '<span style="color:#f2b200">S</span>' +
+  '<span style="color:#1a73e8">S</span> ' +
+  '<span style="color:#188038">स्टू</span>' +
+  '<span style="color:#d93025">डि</span>' +
+  '<span style="color:#e91e8c">यो</span>';
+</script>
 </body>
 </html>
