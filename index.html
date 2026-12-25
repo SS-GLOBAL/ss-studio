@@ -1443,6 +1443,320 @@ function voiceButton(div, story) {
       div.dataset.voice = player.src;
       btn.replaceWith(player, link);
     } catch (e) {
+      btn.disabled = false 
+      <!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SS स्टूडियो</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2228%22%20fill%3D%22%234338ca%22/%3E%3Cpath%20d%3D%22M30%2028H90Q100%2028%20100%2038V72Q100%2082%2090%2082H56L36%2098V82H30Q20%2082%2020%2072V38Q20%2028%2030%2028Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M50%2041%2076%2055%2050%2069Z%22%20fill%3D%22%23ff7a1a%22%20stroke%3D%22%23ff7a1a%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<script src="https://accounts.google.com/gsi/client" async onload="startLogin()"></script>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f9fc;--side:#e8eef7;--ink:#14213d;--soft:#56627a;--line:#ccd6e6;--me:#dce8ff;--act:#1f5eff;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101827;--side:#172236;--ink:#edf2fb;--soft:#a3b0c7;--line:#2d3b57;--me:#203560;--act:#7ea2ff;--on:#0c1426}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:17px/1.6 Mukta,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+aside{width:250px;background:var(--side);padding:14px;display:flex;flex-direction:column;gap:10px}
+aside p{color:var(--soft);font-size:14px;margin-top:auto}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+header b{font-weight:800;font-size:20px}
+#menu{display:none}
+#chat{flex:1;overflow-y:auto;padding:20px 16px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.empty{font-size:26px;font-weight:800;text-align:center;margin-top:22vh}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--me);padding:9px 14px;border-radius:18px 18px 4px 18px;max-width:85%}
+.msg button{display:block;margin-top:10px;font-size:15px}
+audio{display:block;width:100%;margin-top:10px}
+form{display:flex;gap:8px;align-items:flex-end;max-width:720px;width:calc(100% - 24px);margin:0 auto 12px;border:1px solid var(--line);border-radius:24px;padding:6px 6px 6px 16px;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+textarea{flex:1;border:0;background:transparent;resize:none;padding:7px 0;max-height:140px}
+form button{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%}
+#send{background:var(--act);color:var(--on)}
+#send .arrow,#send.typed .face{display:none}
+#send.typed .arrow{display:block}
+#live{position:fixed;inset:0;z-index:3;background:var(--bg);color:var(--act);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center}
+#live[hidden]{display:none}
+#live p,#live button{color:var(--ink)}
+button:disabled{opacity:.5}
+form #mic{background:transparent;color:var(--act)}
+form #mic[aria-pressed="true"]{background:var(--act);color:var(--on)}
+@media(max-width:700px){aside{position:fixed;inset:0 auto 0 0;z-index:2;display:none}aside.open{display:flex}#menu{display:block}}
+form{border-radius:40px;padding:10px;margin-bottom:4px;box-shadow:0 2px 14px #0002;align-items:center}
+textarea{min-width:0}
+form #mic,form #plus{background:transparent;color:var(--ink)}
+#send{background:var(--me);color:var(--ink)}
+form #mic[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.note{text-align:center;color:var(--soft);font-size:13px;padding:0 12px calc(6px + env(safe-area-inset-bottom,0px))}
+#chip{text-align:center;font-size:14px;overflow-wrap:anywhere;padding:4px 12px}
+#chip[hidden]{display:none}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{display:grid;place-items:center;margin:0;border:0;padding:8px}
+.me img,.me video{display:block;max-width:100%;border-radius:10px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px;white-space:normal}
+.cast figure{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.cast img{width:100%}
+.cast a{color:#1746b8;font-size:14px}
+#user{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px}
+#user img{border-radius:50%}
+.acts button.on{background:var(--me)}
+.acts button.on svg{fill:currentColor}
+.item{display:flex;gap:10px;align-items:center;text-align:left}
+#apps{display:flex;flex-direction:column;gap:8px;padding-left:12px}
+#apps[hidden]{display:none}
+#apps input{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+aside{overflow-y:auto}
+#yt svg{color:#ff0033}#ig svg{color:#d62976}#fb svg{color:#1877f2}
+dialog{margin:auto;width:min(92vw,420px);padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog ul{margin:10px 0 14px 20px}
+#store{position:fixed;inset:0;z-index:4;background:var(--bg);overflow-y:auto;padding:0 16px 80px}
+#store[hidden]{display:none}
+#store h4{color:var(--soft);margin:18px 0 8px}
+.card{display:flex;gap:14px;align-items:center;padding:8px 0}
+.card i{width:52px;height:52px;flex:none;border-radius:14px;color:#fff;display:grid;place-items:center;font:800 22px sans-serif}
+.card span{flex:1;display:flex;flex-direction:column}
+.card small{color:var(--soft)}
+#find{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);padding:12px 18px;font:inherit;border:1px solid var(--line);border-radius:30px;background:var(--bg);color:var(--ink)}
+#saved{display:flex;flex-direction:column;gap:6px}
+#saved button{text-align:left;font-size:14px;border:0}
+</style>
+</head>
+<body>
+<aside id="side">
+  <button id="new">नई कहानी</button>
+  <button type="button" class="item" id="yt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><img src="yt.png" alt="" width="24" height="24" hidden onload="this.hidden=false;this.previousElementSibling.style.display='none'"><span>YouTube जोड़ें</span></button>
+  <button type="button" class="item" id="ig"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><img src="ig.png" alt="" width="24" height="24" hidden onload="this.hidden=false;this.previousElementSibling.style.display='none'"><span>Instagram</span></button>
+  <button type="button" class="item" id="fb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M17 14q4 1 4 6"/></svg><img src="fb.png" alt="" width="24" height="24" hidden onload="this.hidden=false;this.previousElementSibling.style.display='none'"><span>Facebook</span></button>
+  <button type="button" class="item" id="plugins"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 20A9.5 9.5 0 1 1 21.5 11.5c0 3-1.5 4.5-3 4.5s-2.500-1-2-3"/><path d="M8.5 11.500l4 4c2.500 1 5-1.500 4-4l-4-4c-2.500-1-5 1.500-4 4zM9.500 14.500 8 16M13 8l1.500-2M16 11l2-1.500"/></svg><span>प्लगइन्स</span></button>
+  
+  <div id="saved"></div>
+  <button id="key">Gemini key बदलें</button>
+  <p>आपकी key इसी ब्राउज़र में रहती है। साझा फ़ोन पर इसका इस्तेमाल न करें।</p>
+</aside>
+<main>
+  <header><button id="menu" aria-label="मेनू">☰</button><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2228%22%20fill%3D%22%234338ca%22/%3E%3Cpath%20d%3D%22M30%2028H90Q100%2028%20100%2038V72Q100%2082%2090%2082H56L36%2098V82H30Q20%2082%2020%2072V38Q20%2028%2030%2028Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M50%2041%2076%2055%2050%2069Z%22%20fill%3D%22%23ff7a1a%22%20stroke%3D%22%23ff7a1a%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" alt="" width="34" height="34"><b>SS स्टूडियो</b><span id="user"><span id="gbtn"></span></span></header>
+  <div id="chat"><div class="wrap" id="list"></div></div>
+  <p id="chip" hidden><span></span> <button type="button">हटाएँ</button></p>
+  <form id="form">
+    <button type="button" id="plus" aria-label="फ़ोटो या वीडियो जोड़ें"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+    <input type="file" id="file" accept="image/*,video/*" hidden>
+    <textarea id="box" rows="1" placeholder="SS से पूछें" aria-label="SS से पूछें"></textarea>
+    <button type="button" id="mic" aria-label="बोलकर लिखें" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="send" aria-label="लाइव बात करें"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="face"><path d="M7 3.5 11 6.5Q12 7.5 11.2 8.6L10 10.2Q9.8 11 10.8 11.3L12.3 12Q12.8 12.8 11.8 13.4L11 14Q12 15 11 16Q11.8 17 11 18.2Q10 20 7.5 19.6L3.5 20"/><path d="M15.5 10q2 3 0 6M18.5 7.5q4 5.5 0 11"/></svg><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="arrow"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </form>
+  <p class="note">SS एक AI है और इससे गलतियाँ हो सकती हैं।</p>
+</main>
+<section id="store" hidden aria-label="प्लगइन्स">
+  <header><button type="button" id="back" aria-label="वापस">←</button><b>प्लगइन्स</b></header>
+  <h4>इंस्टॉल किए गए</h4><div id="installed"></div>
+  <h4>लोकप्रिय</h4><div id="popular"></div>
+  <h4>अपना ऐप</h4><div id="apps"></div>
+  <input id="find" placeholder="प्लगइन्स खोजें" aria-label="प्लगइन्स खोजें">
+</section>
+<dialog id="set" aria-labelledby="setName"><h3 id="setName"></h3><p id="setInfo"></p><ul id="setList"></ul><button type="button" id="setGo"></button> <button type="button" id="setOff">हटाएँ</button> <button type="button" id="setClose">बंद करें</button></dialog>
+<div id="live" hidden role="dialog" aria-label="लाइव बातचीत"><svg viewBox="0 0 24 24" width="150" height="150" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5 11 6.5Q12 7.5 11.2 8.6L10 10.2Q9.8 11 10.8 11.3L12.3 12Q12.8 12.8 11.8 13.4L11 14Q12 15 11 16Q11.8 17 11 18.2Q10 20 7.5 19.6L3.5 20"/><path d="M15.5 10q2 3 0 6M18.5 7.5q4 5.5 0 11"/></svg><p id="state" aria-live="polite"></p><button id="stop">बात बंद करें</button></div>
+<script>
+const $ = id => document.getElementById(id);
+// Google Cloud Console से मिला OAuth Client ID यहाँ डालें
+const GOOGLE_CLIENT_ID = '';
+const TEXT_MODEL = 'gemini-flash-latest';
+const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+let history = [], apiKey = '', chatId = 0;
+try { apiKey = localStorage.getItem('ssKey') || ''; } catch (e) {}
+
+// साइन-इन: सिर्फ़ नाम और फ़ोटो दिखाने के लिए
+function showUser(user) {
+  const img = document.createElement('img');
+  img.src = user.picture;
+  img.width = img.height = 30;
+  img.alt = user.name;
+  const out = document.createElement('button');
+  out.textContent = 'साइन आउट';
+  out.onclick = () => {
+    try { localStorage.removeItem('ssUser'); localStorage.removeItem('ssKey'); } catch (e) {}
+    google.accounts.id.disableAutoSelect();
+    location.reload();
+  };
+  $('user').replaceChildren(img, out);
+}
+
+function startLogin() {
+  if (!GOOGLE_CLIENT_ID) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem('ssUser'));
+    if (saved) return showUser(saved);
+  } catch (e) {}
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: reply => {
+      const part = reply.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(part), c => c.charCodeAt(0));
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      const user = { name: data.name, picture: data.picture };
+      try { localStorage.setItem('ssUser', JSON.stringify(user)); } catch (e) {}
+      showUser(user);
+    }
+  });
+  google.accounts.id.renderButton($('gbtn'), { type: 'standard', text: 'signin', size: 'medium', locale: 'hi' });
+}
+
+// YouTube से जुड़ना और वीडियो डालना
+let ytToken = '';
+function connectYouTube() {
+  $('side').classList.remove('open');
+  if (!GOOGLE_CLIENT_ID || !window.google) return add('YouTube जोड़ने के लिए पहले कोड में Google Client ID डालें।', 'msg');
+  google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly',
+    callback: reply => {
+      if (!reply.access_token) return add('YouTube नहीं जुड़ा।', 'msg');
+      ytToken = reply.access_token;
+      $('yt').querySelector('span').textContent = 'YouTube जुड़ गया';
+      add('YouTube जुड़ गया। अब वीडियो के नीचे "YouTube पर डालें" दबाएँ।', 'msg');
+      fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', { headers: { Authorization: 'Bearer ' + ytToken } })
+        .then(r => r.json())
+                .then(d => { if (d.items?.[0]) add('चैनल: ' + d.items[0].snippet.title, 'msg'); })
+        .catch(() => {});
+    }
+  }).requestAccessToken();
+}
+
+function uploadButton(after, blob, story) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'YouTube पर डालें';
+  btn.onclick = async () => {
+    if (!ytToken) return connectYouTube();
+    btn.disabled = true;
+    btn.textContent = 'अपलोड हो रहा है…';
+    try {
+      const info = {
+        snippet: { title: story.split(/[।.!?\n]/)[0].slice(0, 90).replace(/[<>]/g, ''), description: story.replace(/[<>]/g, '') },
+        status: { privacyStatus: 'private', selfDeclaredMadeForKids: true }
+      };
+      if (when.value) {
+        const at = new Date(when.value);
+        if (at <= new Date()) throw new Error('आगे का समय चुनें।');
+        info.status.publishAt = at.toISOString();
+      }
+      const body = new FormData();
+      body.append('metadata', new Blob([JSON.stringify(info)], { type: 'application/json' }));
+      body.append('file', blob);
+      const res = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + ytToken }, body
+      });
+      if (res.status === 401) { ytToken = ''; throw new Error('YouTube दोबारा जोड़ें।'); }
+      if (!res.ok) throw new Error((await res.json()).error?.message || 'अपलोड नहीं हुआ।');
+      btn.textContent = when.value ? 'डल गया, समय तय हो गया।' : 'डल गया (private)। YouTube Studio में देखें।';
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'दोबारा अपलोड करें';
+      add(e.message, 'msg');
+    }
+  };
+  const when = document.createElement('input');
+  when.type = 'datetime-local';
+  when.setAttribute('aria-label', 'पब्लिश करने का समय (खाली छोड़ें तो private रहेगा)');
+  when.style.cssText = 'display:block;margin-top:10px;font:inherit;max-width:100%';
+  const hint = document.createElement('small');
+  hint.textContent = 'पब्लिश का समय (खाली छोड़ें तो private रहेगा):';
+  hint.style.display = 'block';
+  after.after(hint, when, btn);
+}
+
+function askKey() {
+  // पेज के अंदर ही key माँगें
+  const div = add('', 'msg');
+  div.textContent = 'aistudio.google.com से फ्री Gemini key लेकर यहाँ डालें:';
+  const input = document.createElement('input');
+  input.type = 'password';
+  input.style.cssText = 'display:block;width:100%;margin-top:8px;padding:9px;font:inherit';
+  const save = document.createElement('button');
+  save.textContent = 'Key सेव करें';
+  save.onclick = () => {
+    apiKey = input.value.trim();
+    if (!apiKey) return;
+    try { localStorage.setItem('ssKey', apiKey); } catch (e) {}
+    div.textContent = 'Key सेव हो गई। अब कहानी का विषय लिखें।';
+  };
+  div.append(input, save);
+}
+
+function add(text, cls) {
+  $('store').hidden = true;
+  const empty = document.querySelector('.empty');
+  if (empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = cls;
+  div.textContent = text;
+  $('list').append(div);
+  $('chat').scrollTop = $('chat').scrollHeight;
+  return div;
+}
+
+async function gemini(model, body) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(res.status === 429 ? 'फ्री सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।' : data.error?.message || 'अनुरोध पूरा नहीं हुआ।');
+  }
+  const parts = data.candidates?.[0]?.content?.parts;
+  if (!parts) throw new Error('जवाब खाली आया। विषय बदलकर दोबारा भेजें।');
+  return parts;
+}
+
+// Gemini कच्चा PCM देता है, उसे WAV में बदलना पड़ता है
+function toWav(base64) {
+  const pcm = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const head = new DataView(new ArrayBuffer(44));
+  const text = (at, s) => [...s].forEach((c, i) => head.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); head.setUint32(4, 36 + pcm.length, true); text(8, 'WAVEfmt ');
+  head.setUint32(16, 16, true); head.setUint16(20, 1, true); head.setUint16(22, 1, true);
+  head.setUint32(24, 24000, true); head.setUint32(28, 48000, true);
+  head.setUint16(32, 2, true); head.setUint16(34, 16, true);
+  text(36, 'data'); head.setUint32(40, pcm.length, true);
+  return URL.createObjectURL(new Blob([head, pcm], { type: 'audio/wav' }));
+}
+
+function voiceButton(div, story) {
+  const btn = document.createElement('button');
+  btn.textContent = 'आवाज़ बनाएँ';
+  btn.onclick = async () => {
+    btn.disabled = true;
+    btn.textContent = 'आवाज़ बन रही है…';
+    try {
+      const ask = model => gemini(model, {
+        contents: [{ parts: [{ text: 'मीठी, नरम और प्यार भरी आवाज़ में कहानी सुनाओ: ' + story }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } }
+        }
+      });
+      // नया आवाज़ मॉडल, न चले तो पुराना
+      const parts = await ask('gemini-3.8-flash-tts').catch(() => ask(TTS_MODEL));
+      const player = document.createElement('audio');
+      player.controls = true;
+      const audioData = parts[0].inlineData.data;
+      player.src = audioData.startsWith('UklGR') ? 'data:audio/wav;base64,' + audioData : toWav(audioData);
+      const link = document.createElement('a');
+      link.href = player.src;
+      link.download = 'awaaz.wav';
+      link.textContent = 'आवाज़ डाउनलोड करें';
+      link.style.color = 'var(--act)';
+      div.dataset.voice = player.src;
+      btn.replaceWith(player, link);
+    } catch (e) {
       btn.disabled = false
 </body> 
 </html>
