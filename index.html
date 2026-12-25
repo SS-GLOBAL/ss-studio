@@ -1035,5 +1035,100 @@ document.querySelector('header>b').innerHTML =
   '<span style="color:#d93025">डि</span>' +
   '<span style="color:#e91e8c">यो</span>';
 </script>
-</body>
+<style>
+#splash img{filter:none;opacity:1}
+#chip{display:flex;gap:10px;overflow-x:auto;justify-content:center;justify-content:safe center;padding:8px 12px 0}
+.thumb{position:relative;flex:none}
+.thumb img,.thumb video{width:68px;height:68px;object-fit:cover;border-radius:12px;display:block}
+.thumb button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;padding:0;border-radius:50%;background:#000c;color:#fff;border:0;font-size:15px;line-height:26px}
+</style>
+<script>
+(() => {
+  let chosen = [];
+  const isVideo = f => f.type.startsWith('video');
+  const preview = f => {
+    const el = document.createElement(isVideo(f) ? 'video' : 'img');
+    el.src = URL.createObjectURL(f);
+    el.muted = true;
+    return el;
+  };
+  function show() {
+    picked = chosen[0] || null;
+    $('chip').replaceChildren(...chosen.map((f, i) => {
+      const box = document.createElement('span');
+      box.className = 'thumb';
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.textContent = '✕';
+      x.setAttribute('aria-label', 'हटाएँ');
+      x.onclick = () => { chosen.splice(i, 1); show(); };
+      box.append(preview(f), x);
+      return box;
+    }));
+    $('chip').hidden = !chosen.length;
+    sync();
+  }
+  pick = () => { chosen = []; $('file').value = ''; show(); };
+  $('file').multiple = true;
+  $('file').onchange = () => {
+    const notes = new Set();
+    for (const f of $('file').files) {
+      const size = chosen.reduce((n, c) => n + c.size, 0);
+      if (isVideo(f) && chosen.some(isVideo)) notes.add('एक बार में सिर्फ़ 1 वीडियो चुन सकते हैं।');
+      else if (!isVideo(f) && chosen.filter(c => !isVideo(c)).length >= 10) notes.add('ज़्यादा से ज़्यादा 10 फ़ोटो चुन सकते हैं।');
+      else if (size + f.size > 14 * 1024 * 1024) notes.add('सब मिलाकर 14 MB तक की फ़ाइलें ही चलेंगी।');
+      else chosen.push(f);
+    }
+    $('file').value = '';
+    show();
+    if (notes.size) add([...notes].join(' '), 'msg');
+  };
+
+  // पहली फ़ाइल पुराना कोड भेजता है, बाकी यहाँ जुड़ती हैं
+  const ask = gemini;
+  gemini = async (model, body) => {
+    const last = body.contents.at(-1);
+    if (model === TEXT_MODEL && chosen.length > 1 && last.parts.filter(p => p.inlineData).length === 1) {
+      const rest = chosen.slice(1);
+      const bubble = [...document.querySelectorAll('.msg.me')].at(-1);
+      for (const f of rest) {
+        const data = await new Promise((ok, no) => {
+          const r = new FileReader();
+          r.onload = () => ok(r.result.split(',')[1]);
+          r.onerror = () => no(new Error('फ़ाइल पढ़ी नहीं गई।'));
+          r.readAsDataURL(f);
+        });
+        last.parts.push({ inlineData: { mimeType: f.type, data } });
+        const el = preview(f);
+        el.controls = isVideo(f);
+        bubble.append(el);
+      }
+    }
+    return ask(model, body);
+  };
+})();
+</script>
+<script>
+(() => {
+  const old = askKey;
+  let shown;
+  askKey = () => {
+    if (shown) shown.remove();
+    old();
+    shown = $('list').lastElementChild;
+    const save = shown.querySelector('button');
+    const keepKey = save.onclick;
+    save.textContent = 'Key सेव करें और भेजें';
+    save.onclick = () => {
+      keepKey();
+      if (!apiKey) return;
+      shown.remove();
+      shown = null;
+      const text = $('box').value.trim();
+      if (text || picked) send(text);
+    };
+  };
+})(); 
+</script>
+</body> 
 </html>
