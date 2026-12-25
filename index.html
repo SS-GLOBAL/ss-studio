@@ -1312,6 +1312,453 @@ document.querySelector('header>b').innerHTML =
     };
   };
 })(); 
+</script> 
+ 
+<style>
+/* SS नया हिस्सा: मेनू, लाइब्रेरी, सेटिंग, लाइव */
+#side>#key,#side>p,#side>#new{display:none}
+#side{width:min(82vw,320px);padding-bottom:0}
+#side>*{flex:none}
+#chats{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+#chats>button{display:none}
+#chats .row .t{font-size:17px;padding:12px 10px}
+#chats .row.now{background:var(--me);border-radius:10px}
+#chats .row button{background:transparent}
+#foot{position:sticky;bottom:0;margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));background:inherit}
+#foot button{display:flex;align-items:center;gap:8px;border-radius:30px;height:52px;border:1px solid var(--line)}
+#newchat{background:#3466f0;color:#fff;padding:0 26px;font-weight:700}
+#gear{width:52px;justify-content:center;padding:0;border-radius:50%}
+.page{position:fixed;inset:0;z-index:5;background:var(--bg);color:var(--ink);overflow-y:auto;padding:0 16px 40px}
+.page[hidden]{display:none}
+.page h4{color:var(--soft);margin:18px 0 8px}
+.page .wide{display:block;width:100%;text-align:left;margin-top:8px;padding:14px}
+.page input{display:block;width:100%;margin-top:8px;padding:12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}
+#grid>*{width:100%;aspect-ratio:1;object-fit:cover;background:var(--me)}
+#grid audio{height:100%}
+#live{justify-content:flex-end;gap:14px}
+#live>svg{display:none!important}
+#live button[hidden]{display:none!important}
+#live video{flex:1;min-height:0;max-height:none!important}
+#livebar{display:flex;gap:8px;justify-content:center;align-items:center;width:100%}
+#livebar button{flex:none;width:54px!important;height:54px!important;background:var(--me)}
+#orb{width:96px;height:54px;border-radius:30px;background:radial-gradient(circle at 50% 100%,#3466f0,#9cc0ff 55%,#f3d9f0)}
+#orb.talk{animation:orb .7s ease-in-out infinite alternate}
+@keyframes orb{to{transform:scale(1.15);box-shadow:0 0 28px #3466f0}}
+#livetop{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+
+/* साफ़ रूप: गोल ऊपर के बटन, पतली आइकन पंक्ति, घूमती लोडिंग */
+header #menu{width:48px;height:48px;border-radius:50%;box-shadow:0 2px 10px #0002;border:0;background:var(--bg)}
+#pill{margin-left:auto;display:flex;border-radius:30px;box-shadow:0 2px 10px #0002}
+#pill button,.acts button{display:grid;place-items:center;border:0;background:transparent;color:var(--ink)}
+#pill button{width:46px;height:46px;border-radius:50%}
+header>b{font-size:22px!important}
+.acts{justify-content:space-between;gap:0}
+.acts button{padding:8px;margin:0!important}
+.acts svg{width:21px;height:21px}
+.msg:has(>.acts):not(.open)>button,.msg:not(.open)>input,.msg:not(.open)>small{display:none}
+.msg.load{font-size:0;width:44px;height:44px;border-radius:50%;background:conic-gradient(#f2b200,#1a73e8,#188038,#e91e8c,#f2b200);position:relative;animation:spin .9s linear infinite}
+.msg.load::after{content:'SS';position:absolute;inset:4px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:800 14px sans-serif;color:var(--ink);animation:spin .9s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#float{position:fixed;right:16px;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:1;width:56px;height:56px;border-radius:50%;border:0;background:#9fd0ff;color:#06254a;display:grid;place-items:center}
+#float[hidden]{display:none}
+</style>
+<script>
+(() => {
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    n.append(...kids);
+    return n;
+  };
+  const note = text => add(text, 'msg');
+  const I = {
+    lib: icon('<path d="M5 4v16M10 4v16M14 5l5 15"/>'),
+    pen: icon('<path d="M5 19l1-4L16 5l3 3L9 18z"/>'),
+    gear: icon('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/>'),
+    mic: icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>'),
+    micOff: icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16"/>'),
+    spk: icon('<path d="M4 9h4l5-4v14l-5-4H4zM16 9q2 3 0 6M19 7q3.5 5 0 10"/>'),
+    spkOff: icon('<path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6"/>')
+  };
+
+  // ---- लाइब्रेरी का भंडार ----
+  const opened = new Promise((ok, no) => {
+    const r = indexedDB.open('ssLib', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('f', { autoIncrement: true });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+  const db = async (mode, run) => {
+    const t = (await opened).transaction('f', mode);
+    const q = run(t.objectStore('f'));
+    return new Promise((ok, no) => { t.oncomplete = () => ok(q.result); t.onerror = () => no(t.error); });
+  };
+  new MutationObserver(() => {
+    document.querySelectorAll('#list img,#list video,#list audio').forEach(async m => {
+      if (m.dataset.lib || m.dataset.saved || !m.src) return;
+      m.dataset.lib = 1;
+      try {
+        const blob = await (await fetch(m.src)).blob();
+        await db('readwrite', s => s.add({ tag: m.tagName, blob }));
+      } catch (e) {}
+    });
+  }).observe($('list'), { childList: true, subtree: true });
+
+  // ---- पूरे पन्ने ----
+  function page(id, title) {
+    const body = el('div');
+    const back = el('button', { type: 'button', textContent: '←' });
+    back.setAttribute('aria-label', 'वापस');
+    const p = el('section', { id, className: 'page', hidden: true }, el('header', {}, back, el('b', { textContent: title })), body);
+    back.onclick = () => p.hidden = true;
+    document.body.append(p);
+    return [p, body];
+  }
+  const [lib, libBody] = page('lib', 'लाइब्रेरी');
+  const [setup, setBody] = page('settings', 'सेटिंग');
+
+  async function showLib() {
+    $('side').classList.remove('open');
+    lib.hidden = false;
+    const all = (await db('readonly', s => s.getAll())).reverse();
+    if (!all.length) return libBody.replaceChildren(el('p', { textContent: 'अभी कुछ नहीं है। फ़ोटो, आवाज़ या वीडियो बनते ही यहाँ आएँगे।' }));
+    libBody.replaceChildren(el('div', { id: 'grid' }, ...all.map(f => {
+      const m = el(f.tag.toLowerCase(), { src: URL.createObjectURL(f.blob) });
+      if (f.tag !== 'IMG') m.controls = true;
+      return m;
+    })));
+  }
+
+  // ---- सेटिंग ----
+  const wide = (text, run) => el('button', { type: 'button', className: 'wide', textContent: text, onclick: run });
+  const head = text => el('h4', { textContent: text });
+  const press = id => () => { setup.hidden = true; if (id === 'ig' || id === 'fb') $('side').classList.add('open'); $(id).click(); };
+  const field = (key, hint, type = 'text') => {
+    const i = el('input', { placeholder: hint, type });
+    i.setAttribute('aria-label', hint);
+    try { i.value = localStorage.getItem(key) || ''; } catch (e) {}
+    i.onchange = () => { try { localStorage.setItem(key, i.value.trim()); } catch (e) {} };
+    return i;
+  };
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('ssUser')); } catch (e) {}
+  const relog = () => {
+    try { localStorage.removeItem('ssUser'); } catch (e) {}
+    window.google?.accounts.id.disableAutoSelect();
+    location.reload();
+  };
+  setBody.append(
+    head('Google खाता'),
+    ...(user ? [el('p', { textContent: user.name }), wide('लॉग आउट करें', relog), wide('दूसरी ID से लॉगिन करें', relog)]
+      : [el('p', { textContent: 'Google से लॉगिन के लिए पहले कोड में Google Client ID डालनी होगी।' }), el('div', { id: 'gbtn' }), el('div', { id: 'user' })]),
+    head('खाते और ऐप'),
+    wide('YouTube जोड़ें', press('yt')), wide('Instagram', press('ig')), wide('Facebook', press('fb')), wide('प्लगइन्स', press('plugins')),
+    head('AI मॉडल'),
+    wide('Gemini key बदलें', press('key')),
+    el('p', { textContent: 'नया कार्टून मॉडल (अभी सिर्फ़ सेव होगा, जोड़ना बाकी है)' }),
+    field('ssCartoonModel', 'मॉडल का नाम'), field('ssCartoonKey', 'मॉडल की key', 'password'),
+    head('मिटाएँ'),
+    wide('सारी चैट डिलीट करें', () => {
+      const b = document.querySelector('#chats>button');
+      if (!b) return alert('कोई चैट नहीं है।');
+      b.click();
+    }),
+    wide('पूरी लाइब्रेरी डिलीट करें', async () => {
+      if (!confirm('लाइब्रेरी की सारी फ़ाइलें हमेशा के लिए मिट जाएँगी। पक्का?')) return;
+      await db('readwrite', s => s.clear());
+      alert('लाइब्रेरी खाली हो गई।');
+    })
+  );
+
+  // ---- मेनू ----
+  const libBtn = el('button', { type: 'button', className: 'item', innerHTML: I.lib + '<span>लाइब्रेरी</span>', onclick: showLib });
+  $('yt').before(libBtn);
+  const fresh = el('button', { type: 'button', id: 'newchat', innerHTML: I.pen + 'चैट', onclick: () => reset() });
+  const gear = el('button', { type: 'button', id: 'gear', innerHTML: I.gear, onclick: () => { $('side').classList.remove('open'); setup.hidden = false; } });
+  gear.setAttribute('aria-label', 'सेटिंग');
+  $('side').append(el('div', { id: 'foot' }, fresh, gear));
+  $('side').addEventListener('click', e => {
+    const row = e.target.closest('#chats .t');
+    if (!row) return;
+    document.querySelectorAll('#chats .row').forEach(r => r.classList.toggle('now', r === row.parentElement));
+    $('side').classList.remove('open');
+  });
+
+  // ---- लाइव बात का नया रूप ----
+  const small = (label, text, run) => {
+    const b = el('button', { type: 'button', innerHTML: text, onclick: run });
+    b.setAttribute('aria-label', label);
+    b.style.cssText = 'width:54px;height:54px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;padding:0;color:var(--act)';
+    return b;
+  };
+  const orb = el('div', { id: 'orb' });
+  const mic = small('माइक बंद करें', I.mic, () => {
+    const t = live?.mic.getAudioTracks()[0];
+    if (!t) return;
+    t.enabled = !t.enabled;
+    mic.innerHTML = t.enabled ? I.mic : I.micOff;
+  });
+  const speaker = small('आवाज़ बंद करें', I.spk, () => {
+    if (!live) return;
+    const off = live.out.state === 'running';
+    if (off) live.out.suspend(); else { hush(live); live.out.resume(); }
+    speaker.innerHTML = off ? I.spkOff : I.spk;
+  });
+  const bar = $('stop').parentElement;
+  bar.id = 'livebar';
+  bar.append(camBtn, screenBtn, orb, mic, $('stop'));
+  $('live').append(el('div', { id: 'livetop' }, flipBtn, speaker));
+  new MutationObserver(() => orb.classList.toggle('talk', $('state').textContent === 'बोल रही हूँ'))
+    .observe($('state'), { childList: true, characterData: true, subtree: true });
+  const begin = startLive;
+  startLive = async () => {
+    mic.innerHTML = I.mic;
+    speaker.innerHTML = I.spk;
+    await begin();
+    const L = live;
+    setTimeout(() => {
+      if (L && L === live && !L.ready) {
+        stopLive();
+        note('लाइव बात जुड़ नहीं पाई। इंटरनेट और Gemini key जाँचें।');
+      }
+    }, 15000);
+  };
+
+  // ---- पढ़कर सुनाने में भी वही एक आवाज़ ----
+  const player = new Audio();
+  let said = '';
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('.acts button[aria-label="पढ़कर सुनाएँ"]');
+    if (!btn) return;
+    e.stopPropagation();
+    const text = btn.closest('.msg').firstChild.textContent;
+    if (player.src && said === text) return player.paused ? player.play() : player.pause();
+    player.pause();
+    if (!apiKey) return askKey();
+    btn.disabled = true;
+    try {
+      const ask = model => gemini(model, {
+        contents: [{ parts: [{ text: 'मीठी, नरम आवाज़ में पढ़ो: ' + text }] }],
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } }
+      });
+      const data = (await ask('gemini-3.8-flash-tts').catch(() => ask(TTS_MODEL)))[0].inlineData.data;
+      player.src = data.startsWith('UklGR') ? 'data:audio/wav;base64,' + data : toWav(data);
+      said = text;
+      await player.play();
+    } catch (err) {
+      note(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }, true);
+
+  // ---- आवाज़ चुनना: हर जगह यही एक आवाज़ ----
+  const voices = [['Sulafat', 'गर्मजोशी वाली'], ['Achernar', 'बहुत नरम'], ['Aoede', 'हल्की और खुश'], ['Vindemiatrix', 'कोमल'], ['Leda', 'जवान लड़की']];
+  let voice = VOICE;
+  try { voice = localStorage.getItem('ssVoice') || VOICE; } catch (e) {}
+  const who = ' तुम्हारा नाम SS है। तुम SS स्टूडियो ऐप के AI सहायक हो। यह ऐप शोएब ने बनाया है। कोई पूछे कि तुम कौन हो या किसने बनाया, तो यही बताओ, और अपनी तरफ़ से Google या Gemini का नाम मत लो। कोई सीधे पूछे कि पीछे कौन सा AI मॉडल है, तो सच बताओ कि ऐप Google का Gemini मॉडल इस्तेमाल करता है।';
+  const swap = t => {
+    if (t.includes('"systemInstruction"')) {
+      const o = JSON.parse(t);
+      (o.setup || o).systemInstruction.parts.push({ text: who });
+      t = JSON.stringify(o);
+    }
+    return t.replace('"voiceName":"' + VOICE + '"', '"voiceName":"' + voice + '"');
+  };
+  const call = gemini;
+  gemini = (model, body) => call(model, JSON.parse(swap(JSON.stringify(body))));
+  const post = WebSocket.prototype.send;
+  WebSocket.prototype.send = function (d) { return post.call(this, typeof d === 'string' ? swap(d) : d); };
+  const rows = voices.map(([name, label], i) => wide('', async () => {
+    voice = name;
+    said = '';
+    player.pause();
+    try { localStorage.setItem('ssVoice', name); } catch (e) {}
+    mark();
+    if (!apiKey) return alert('पहले Gemini key डालें।');
+    try {
+      const ask = model => gemini(model, {
+        contents: [{ parts: [{ text: 'मीठी, नरम आवाज़ में बोलो: नमस्ते! मैं आपको एक प्यारी सी कहानी सुनाऊँगी।' }] }],
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } }
+      });
+      const data = (await ask('gemini-3.8-flash-tts').catch(() => ask(TTS_MODEL)))[0].inlineData.data;
+      player.src = data.startsWith('UklGR') ? 'data:audio/wav;base64,' + data : toWav(data);
+      await player.play();
+    } catch (err) { alert(err.message); }
+  }));
+  const mark = () => rows.forEach((b, i) => b.textContent = (voices[i][0] === voice ? '✓ ' : '') + 'आवाज़ ' + (i + 1) + ': ' + voices[i][1]);
+  mark();
+  setBody.prepend(head('आवाज़ चुनें (दबाकर सुनें)'), ...rows);
+
+  // ---- ऊपर दाईं ओर: नई चैट और सेटिंग ----
+  const top1 = el('button', { type: 'button', innerHTML: I.pen, onclick: () => reset() });
+  top1.setAttribute('aria-label', 'नई चैट');
+  const top2 = el('button', { type: 'button', innerHTML: icon('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'), onclick: () => setup.hidden = false });
+  top2.setAttribute('aria-label', 'सेटिंग');
+  document.querySelector('main>header').append(el('div', { id: 'pill' }, top1, top2));
+
+  // ---- रोकने / चलाने वाला गोल बटन ----
+  const float = el('button', { type: 'button', id: 'float', hidden: true });
+  document.body.append(float);
+  const stopIcon = icon('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>');
+  const pauseIcon = icon('<path d="M9 6v12M15 6v12"/>');
+  const playIcon = icon('<path d="M8 5l11 7-11 7z"/>');
+  const paint = () => {
+    const busy = document.querySelector('.msg.load');
+    float.hidden = !busy && (!player.src || player.ended);
+    float.innerHTML = busy ? stopIcon : player.paused ? playIcon : pauseIcon;
+    float.setAttribute('aria-label', busy ? 'जवाब रोकें' : player.paused ? 'चलाएँ' : 'रोकें');
+  };
+  ['play', 'pause', 'ended'].forEach(n => player.addEventListener(n, paint));
+  float.onclick = () => {
+    const busy = document.querySelector('.msg.load');
+    if (!busy) return player.paused ? player.play() : player.pause();
+    chatId++;
+    busy.remove();
+    $('send').disabled = false;
+    paint();
+  };
+
+  // ---- लोडिंग और जवाब के नीचे के बटन ----
+  function dress() {
+    document.querySelectorAll('#list .msg:not(.me)').forEach(m => {
+      const waiting = m.textContent === 'लिख रहा है…';
+      if (m.classList.contains('load') !== waiting) m.classList.toggle('load', waiting);
+      const row = m.querySelector(':scope>.acts');
+      if (!row || row.dataset.done) return;
+      row.dataset.done = 1;
+      const again = el('button', { type: 'button', innerHTML: icon('<path d="M20 12a8 8 0 1 1-3-6.2M17 2v4h-4"/>') });
+      again.setAttribute('aria-label', 'दोबारा बनाएँ');
+      again.onclick = () => {
+        const mine = m.previousElementSibling;
+        if (!mine?.classList.contains('me') || $('send').disabled) return;
+        const text = mine.lastChild.textContent;
+        if (!m.nextElementSibling) { history.splice(-2); mine.remove(); m.remove(); }
+        send(text);
+      };
+      row.children[1].after(again);
+    });
+    paint();
+  }
+  new MutationObserver(dress).observe($('list'), { childList: true, subtree: true, characterData: true });
+  // तीन बिंदी: वीडियो, आवाज़ वाले बटन खोलें
+  document.addEventListener('click', e => {
+    const more = e.target.closest('.acts button[aria-label="फ़ाइल डाउनलोड करें"],.acts button[aria-label="और विकल्प"]');
+    if (!more) return;
+    e.stopPropagation();
+    more.setAttribute('aria-label', 'और विकल्प');
+    more.closest('.msg').classList.toggle('open');
+  }, true);
+})();
 </script>
+// Cloudflare Worker: Gemini key यहाँ छिपी रहती है
+// Secrets: GEMINI_KEY, PAID_CODES (कॉमा से अलग कोड) | KV binding: USAGE
+const APP = 'https://ss-global.github.io';
+const FREE_PER_DAY = 20, PAID_PER_DAY = 150, ALL_PER_DAY = 1000;
+
+export default {
+  async fetch(request, env) {
+    const cors = {
+      'Access-Control-Allow-Origin': APP,
+      'Access-Control-Allow-Headers': 'Content-Type, x-goog-api-key, x-plan-code',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS'
+    };
+    const fail = (message, status) => Response.json({ error: { message } }, { status, headers: cors });
+    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+    if (request.headers.get('Origin') !== APP || request.method !== 'POST') return fail('अनुमति नहीं है।', 403);
+    const path = new URL(request.url).pathname;
+    if (path !== '/plan' && !/^\/v1beta\/models\/gemini-[\w.-]*(flash|flash-latest|tts|tts-preview):generateContent$/.test(path)) return fail('यह मॉडल बंद है।', 403);
+
+    const code = decodeURIComponent(request.headers.get('x-plan-code') || '').trim();
+    const paid = code && (env.PAID_CODES || '').split(',').map(c => c.trim()).includes(code);
+    if (path === '/plan') return Response.json({ paid: !!paid }, { headers: cors });
+    const day = new Date().toISOString().slice(0, 10);
+    const who = day + ':' + (paid ? code : request.headers.get('CF-Connecting-IP'));
+    const mine = Number(await env.USAGE.get(who)) || 0;
+    const all = Number(await env.USAGE.get(day)) || 0;
+    if (mine >= (paid ? PAID_PER_DAY : FREE_PER_DAY)) return fail('आज की आपकी सीमा पूरी हो गई। पेड प्लान देखें या कल आएँ।', 403);
+    if (all >= ALL_PER_DAY) return fail('आज बहुत लोग इस्तेमाल कर चुके हैं, कल कोशिश करें।', 503);
+    await env.USAGE.put(who, String(mine + 1), { expirationTtl: 172800 });
+    await env.USAGE.put(day, String(all + 1), { expirationTtl: 172800 });
+
+    const reply = await fetch('https://generativelanguage.googleapis.com' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
+      body: request.body
+    });
+    return new Response(reply.body, { status: reply.status, headers: { ...cors, 'Content-Type': 'application/json' } });
+  }
+};
+  <script>
+(() => {
+  const SERVER = '';   // Worker का लिंक, जैसे https://ss-server.naam.workers.dev
+  const PAY_LINK = ''; // पेमेंट लिंक (Razorpay आदि)
+  const PRICE = '';    // जैसे ₹99 महीना
+
+  if (SERVER) {
+    const real = window.fetch;
+    window.fetch = (url, opts) => {
+      const google = 'https://generativelanguage.googleapis.com';
+      if (String(url).startsWith(google) && opts?.headers?.['x-goog-api-key'] === 'server') {
+        let code = '';
+        try { code = localStorage.getItem('ssPlan') || ''; } catch (e) {}
+        url = SERVER + String(url).slice(google.length);
+        opts = { ...opts, headers: { ...opts.headers, 'x-plan-code': encodeURIComponent(code) } };
+      }
+      return real(url, opts);
+    };
+    if (!apiKey) apiKey = 'server';
+  }
+
+  const plan = document.createElement('dialog');
+  plan.innerHTML = '<h3 id="planHead">SS स्टूडियो प्लान</h3><p><b>फ्री:</b> 1 मिनट तक के वीडियो</p><p><b>पेड:</b> 10 मिनट तक के वीडियो <span id="price"></span></p><p id="planMsg"></p><button type="button" id="buy">पेड प्लान लें</button><input id="code" placeholder="प्लान कोड" aria-label="प्लान कोड" style="display:block;width:100%;margin:10px 0;padding:10px;font:inherit"><button type="button" id="useCode">कोड लगाएँ</button> <button type="button" id="shut">बंद करें</button>';
+  document.body.append(plan);
+  $('price').textContent = PRICE;
+  const say = text => { $('planMsg').textContent = text; };
+  $('buy').onclick = () => PAY_LINK ? window.open(PAY_LINK, '_blank', 'noopener') : say('पेमेंट अभी चालू नहीं है।');
+  // कोड सही है या नहीं, यह सर्वर बताता है
+  const isPaid = async () => {
+    try {
+      if (localStorage.getItem('ssOwner') === '1') return true;
+      const code = localStorage.getItem('ssPlan');
+      if (!code || !SERVER) return false;
+      const res = await fetch(SERVER + '/plan', { method: 'POST', headers: { 'x-plan-code': encodeURIComponent(code) } });
+      return (await res.json()).paid === true;
+    } catch (e) { return false; }
+  };
+  const make = videoButton;
+  videoButton = (div, story) => {
+    make(div, story);
+    const btn = div.lastElementChild;
+    const run = btn.onclick;
+    btn.onclick = async () => {
+      if (div.dataset.voice) {
+        const sound = new Audio(div.dataset.voice);
+        await new Promise(ok => { sound.onloadedmetadata = sound.onerror = ok; });
+        const paid = await isPaid();
+        if (sound.duration > (paid ? 600 : 65)) {
+          $('planHead').textContent = paid ? 'वीडियो 10 मिनट से लंबा है' : 'फ्री सीमा: 1 मिनट';
+          say(paid ? 'कहानी छोटी करें।' : 'यह वीडियो 1 मिनट से लंबा है। पेड प्लान लें या कहानी छोटी करें।');
+          return plan.showModal();
+        }
+      }
+      return run();
+    };
+  };
+  $('useCode').onclick = () => {
+    const code = $('code').value.trim();
+    if (!code) return say('पहले कोड लिखें।');
+    try { localStorage.setItem('ssPlan', code); } catch (e) {}
+    say('कोड सेव हो गया। अगला वीडियो बनाते समय जाँचा जाएगा।');
+  };
+  $('shut').onclick = () => plan.close();
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.textContent = '⭐ पेड प्लान';
+  open.onclick = () => { $('side').classList.remove('open'); $('planHead').textContent = 'SS स्टूडियो प्लान'; say(''); plan.showModal(); };
+  $('plugins').after(open);
+})();
+              </script>
+  
 </body> 
 </html>
