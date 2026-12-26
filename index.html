@@ -1758,7 +1758,13 @@ export default {
   open.onclick = () => { $('side').classList.remove('open'); $('planHead').textContent = 'SS स्टूडियो प्लान'; say(''); plan.showModal(); };
   $('plugins').after(open);
 })();
-              </script>
+              </script> 
   
+<script>
+// स्क्रीन पर लिखा हुआ सर्वर कोड छिपाओ
+[...document.body.childNodes].forEach(n => {
+  if (n.nodeType === 3 && n.textContent.includes('Cloudflare Worker')) n.remove();
+});
+</script>
 </body> 
 </html>
