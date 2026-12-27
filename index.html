@@ -2013,6 +2013,30 @@ export default {
   };
 })();
     </script>
-  
+  <script>
+(() => {
+  const old = window.fetch;
+  const chat = 'तुम मददगार सहायक हो। हर सवाल का सीधा, पूरा जवाब सादी हिंदी में समझाकर दो। कोड माँगा जाए तो पूरा चलने वाला कोड दो। ताज़ा जानकारी के लिए Google खोज करो। ऐप का लिंक माँगा जाए तो https://play.google.com/store/search?c=apps&q=ऐप_का_नाम के रूप में दो, खाली जगह की जगह %20 लिखो। कहानी माँगने पर ही कहानी सुनाओ।';
+  window.fetch = async (url, opts) => {
+    if (String(url).includes(':generateContent') && typeof opts?.body === 'string') {
+      const data = JSON.parse(opts.body);
+      const part = data.systemInstruction?.parts.find(p => /^तुम (बच्चों की|मददगार)/.test(p.text));
+      if (part) {
+        part.text = chat;
+        data.tools = [{ google_search: {} }];
+        const res = await old(String(url).replace(/models\/[^:]+:/, 'models/gemini-flash-latest:'), { ...opts, body: JSON.stringify(data) });
+        if (res.ok) return res;
+      }
+    }
+    return old(url, opts);
+  };
+  document.addEventListener('click', e => {
+    if (e.target.closest('a,button,input,textarea')) return;
+    const text = [...e.target.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ');
+    const found = text.match(/https:\/\/[^\s)<>"'*`।]+/);
+    if (found) window.open(found[0], '_blank', 'noopener');
+  });
+})();
+      </script>
 </body> 
 </html>
