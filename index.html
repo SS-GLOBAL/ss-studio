@@ -2037,6 +2037,33 @@ export default {
     if (found) window.open(found[0], '_blank', 'noopener');
   });
 })();
-      </script>
+      </script> 
+  <style>#float{top:calc(80px + env(safe-area-inset-top,0px))!important;bottom:auto!important}</style>
+<script>
+(() => {
+  const old = window.fetch;
+  window.fetch = (url, opts) => {
+    if (String(url).includes(':generateContent') && typeof opts?.body === 'string') {
+      const data = JSON.parse(opts.body);
+      data.contents?.forEach(c => c.parts?.forEach(p => { if (p.text) p.text = p.text.replace(/^मीठी[^:]*आवाज़[^:]*:\s*/, ''); }));
+      data.systemInstruction?.parts.forEach(p => { if (p.text.includes('शोएब')) p.text += ' बनाने वाले का नाम बिना पूछे कभी मत बताओ। सिर्फ़ तब बताओ जब कोई सीधे पूछे कि तुम्हें किसने बनाया।'; });
+      opts = { ...opts, body: JSON.stringify(data) };
+    }
+    return old(url, opts);
+  };
+  window.addEventListener('click', e => {
+    const btn = e.target.closest('.acts button[aria-label="पढ़कर सुनाएँ"]');
+    if (!btn || !window.speechSynthesis) return;
+    e.stopPropagation();
+    if (speechSynthesis.speaking) return speechSynthesis.cancel();
+    const text = btn.closest('.msg').firstChild.textContent;
+    (text.match(/[^।.!?\n]{1,180}[।.!?\n]?/g) || []).forEach(bit => {
+      const u = new SpeechSynthesisUtterance(bit);
+      u.lang = 'hi-IN';
+      speechSynthesis.speak(u);
+    });
+  }, true);
+})();
+</script>
 </body> 
 </html>
